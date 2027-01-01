@@ -10,6 +10,12 @@ Zilli is built for people with severe motor impairment — mainly cervical spina
 
 ## Screenshots
 
+![The communication board - still from the project film](docs/screenshots/board.png)
+
+![Calibration - still from the project film](docs/screenshots/calibration.png)
+
+*Both pictures are stills from the project film, not captures of the app running on a device. The app is an Android build with no public demo, so there is no live screenshot of it here.*
+
 `Root.kt` holds the whole navigation: splash, onboarding, camera permission, home, calibration, calibration test, communication board, history, settings, phrases, more, alternate request, help, about, caregiver.
 
 The board is the screen that matters: one status line, six large tiles kept away from the screen edges (the edges are where gaze error is worst), and one bottom row of controls (emergency, repeat, quick fix, more).
