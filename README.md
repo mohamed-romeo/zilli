@@ -95,7 +95,7 @@ Signing is read from `~/keys/keystore.properties` (`storeFile`, `storePassword`,
 
 ### Tests
 
-21 JVM unit tests, no device needed: the regression fit recovers a known mapping and serialises/parses, the centre look lands on the centre after anchoring, held-out error stays small, the vertical iris measure is roll-invariant, the fit refuses too few samples, the smoother reduces noise, dwell timing/grace/reliability/cooldown, eye-aspect-ratio open vs closed, hit-testing picks the tile under the gaze (and is not mirrored), every calibration point lands inside the screen; plus a synthetic benchmark for head tilt, phone movement detected from the motion sensor, model error with and without quick fix, and hysteresis across a tile border.
+19 JVM unit tests, no device needed: the regression fit recovers a known mapping and serialises/parses, the centre look lands on the centre after anchoring, held-out error stays small, the vertical iris measure is roll-invariant, the fit refuses too few samples, the smoother reduces noise, dwell timing/grace/reliability/cooldown, eye-aspect-ratio open vs closed, hit-testing picks the tile under the gaze (and is not mirrored), every calibration point lands inside the screen; plus a synthetic benchmark for head tilt, phone movement detected from the motion sensor, model error with and without quick fix, and hysteresis across a tile border.
 
 ---
 
