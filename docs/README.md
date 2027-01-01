@@ -1,6 +1,6 @@
 > Historical build note for v0.1.3 (2 December 2026). The current overview, architecture and build steps are in [`../README.md`](../README.md).
 
-# Zilli (ظِلّي) Android, v0.1.3
+# Zilli (Dhilli) Android, v0.1.3
 Build: JDK 17, Android SDK 34, Gradle 8.7, `gradle :app:assembleRelease` (signed, arm64-v8a + armeabi-v7a, ~22 MB). Tests: `gradle :app:testDebugUnitTest` (8 unit tests: regression, blink, smoothing, calibration).
 Install: allow installs from this source on the phone, open the APK. Distributed via the user's private Google Drive folder only.
 

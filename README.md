@@ -1,4 +1,4 @@
-# Zilli (ظِلّي)
+# Zilli (Dhilli)
 
 An Android app that lets a person who cannot use their hands make spoken requests by **looking** at large tiles on a screen. The camera tracks where the person is looking, a tile fills up while the gaze stays on it, and the request is spoken out loud in Arabic.
 
