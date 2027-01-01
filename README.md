@@ -183,4 +183,6 @@ MediaPipe Tasks Vision 0.10.14 and the `face_landmarker.task` model (Apache-2.0)
 - Source of this repository: 0.3.0 (`Zilli-source-0.3.0-v2.zip`, 9 December 2026)
 - The signed build it matches: `Zilli-0.3.0-build2.apk`, same day
 
+Two of the project's pages are no longer online: the browser demo (`zilli-demo.pages.dev`) and the caregiver page (`zilli-caregiver.pages.dev`) no longer resolve. Only the film page above is live, so a dead link is not a broken project.
+
 Version 0.3.0 (versionCode 30), December 2026.
