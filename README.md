@@ -4,7 +4,15 @@ An Android app that lets a person who cannot use their hands make spoken request
 
 Zilli is built for people with severe motor impairment — mainly cervical spinal-cord injury (quadriplegia), and also ALS, some forms of cerebral palsy, muscular dystrophy and some strokes with preserved vision.
 
-**Status: research prototype.** It is not a medical device, not an emergency system, and it has never been tested with a patient. Everything in it was developed and measured on the developer's own phone and a 10" tablet. See [Honest limitations](#honest-limitations) before reading the rest.
+**Status: research prototype.** It is not a medical device, not an emergency system, and it has never been tested with a patient. Everything in it was developed and measured on the developer's own phone and a 10" tablet. See [Honest limitations](#known-limitations) before reading the rest.
+
+---
+
+## Screenshots
+
+`Root.kt` holds the whole navigation: splash, onboarding, camera permission, home, calibration, calibration test, communication board, history, settings, phrases, more, alternate request, help, about, caregiver.
+
+The board is the screen that matters: one status line, six large tiles kept away from the screen edges (the edges are where gaze error is worst), and one bottom row of controls (emergency, repeat, quick fix, more).
 
 ---
 
@@ -21,7 +29,7 @@ The whole interface is Arabic and right-to-left, because that is the language th
 
 ---
 
-## How the tracking pipeline works
+## Stack
 
 One path, no parallel filters: **camera frame → face/iris landmarks → feature vector → per-user regression → screen point → smoothing → dwell selection**.
 
@@ -37,46 +45,7 @@ One path, no parallel filters: **camera frame → face/iris landmarks → featur
 
 ---
 
-## Calibration
-
-Calibration is what makes a generic face model usable for one person on one screen.
-
-- **Head-sway step:** the eyes stay on a single dot while the head turns and nods, so the model can separate iris movement caused by the eyes from iris movement caused by the head.
-- **Grid:** 9, 25 or 49 points in serpentine order, with a settle time and a sampling window per point, blink frames excluded, and a fit rejected when its cross-validated error is too large.
-- **Centre anchoring:** after the fit, the app measures where a look at the exact centre of the screen actually lands and re-anchors the map there. This fixed a real bug where the dot sat off-centre when the person looked straight ahead.
-- **Accuracy check:** five still targets and three head-turned targets, reported as median / mean / worst error **as a percentage of screen width**, saved with the calibration.
-- **Quick fix:** five dots, about 7 seconds, applies a shift to the existing map instead of a full recalibration.
-
-The model is stored as a compact string (feature means and deviations, two weight vectors, centre anchor, gain, head pose baseline) — no images and no video are ever saved.
-
----
-
-## Screens
-
-`Root.kt` holds the whole navigation: splash, onboarding, camera permission, home, calibration, calibration test, communication board, history, settings, phrases, more, alternate request, help, about, caregiver.
-
-The board is the screen that matters: one status line, six large tiles kept away from the screen edges (the edges are where gaze error is worst), and one bottom row of controls (emergency, repeat, quick fix, more).
-
----
-
-## Caregiver alerts
-
-Alerts go to a **separate Supabase project** (nothing shared with any other app). The phone only inserts rows (`Cloud.kt`); the caregiver page at `zilli-caregiver.pages.dev` reads them through a restricted database function using a patient code (`ZILLI-XXXXXX`) generated once on the phone. An alert contains the patient code, the alert type, a short message and the device model — **no photos, no video and no gaze data**. Everything is best effort: with no internet the local alarm still works and the failure is shown in Settings.
-
-The key in `Cloud.kt` is a Supabase **publishable** key. It is meant to sit in a client (it ships inside the APK), and every table is behind row-level security.
-
----
-
-## Data and privacy
-
-- Camera frames are never written to disk. The diagnostics screen keeps one small bitmap in memory while it is open, and the diagnostic log is only shared when the user taps "send log".
-- The local database (Room) stores the text of requests and the phrase list.
-- Preferences store settings, the calibration model, the last accuracy result and the patient code.
-- `allowBackup="false"` in the manifest.
-
----
-
-## Build
+## How to run it
 
 ```
 JDK 17
@@ -124,6 +93,49 @@ They are JVM tests, not instrumented tests: they run on a laptop with
 
 ---
 
+## Known limitations
+
+- **No patient has ever used this.** No clinical validation, no user study, no safety review. It is not a medical device and must not be relied on for emergencies.
+- **Accuracy numbers come from the developer alone.** On his phone, the app's own accuracy check reported about 9–11% of screen width (roughly 0.7 cm) in the 0.2.x builds. The 0.3.0 centre anchoring has not been measured yet.
+- Right-edge accuracy when looking down is still unsolved.
+- 32-bit tablet builds may drop to about 8–10 fps.
+- Caregiver alerts need internet and are best effort; there is no acknowledgement flow yet.
+- Arabic speech depends on a voice being installed on the phone.
+- Only visible light is supported; the planned infrared rig (NoIR camera plus IR lamps) is not built or validated, and IR safety has to be measured before anyone puts emitters near a person's eyes.
+
+---
+
+## Calibration
+
+Calibration is what makes a generic face model usable for one person on one screen.
+
+- **Head-sway step:** the eyes stay on a single dot while the head turns and nods, so the model can separate iris movement caused by the eyes from iris movement caused by the head.
+- **Grid:** 9, 25 or 49 points in serpentine order, with a settle time and a sampling window per point, blink frames excluded, and a fit rejected when its cross-validated error is too large.
+- **Centre anchoring:** after the fit, the app measures where a look at the exact centre of the screen actually lands and re-anchors the map there. This fixed a real bug where the dot sat off-centre when the person looked straight ahead.
+- **Accuracy check:** five still targets and three head-turned targets, reported as median / mean / worst error **as a percentage of screen width**, saved with the calibration.
+- **Quick fix:** five dots, about 7 seconds, applies a shift to the existing map instead of a full recalibration.
+
+The model is stored as a compact string (feature means and deviations, two weight vectors, centre anchor, gain, head pose baseline) — no images and no video are ever saved.
+
+---
+
+## Caregiver alerts
+
+Alerts go to a **separate Supabase project** (nothing shared with any other app). The phone only inserts rows (`Cloud.kt`); the caregiver page at `zilli-caregiver.pages.dev` reads them through a restricted database function using a patient code (`ZILLI-XXXXXX`) generated once on the phone. An alert contains the patient code, the alert type, a short message and the device model — **no photos, no video and no gaze data**. Everything is best effort: with no internet the local alarm still works and the failure is shown in Settings.
+
+The key in `Cloud.kt` is a Supabase **publishable** key. It is meant to sit in a client (it ships inside the APK), and every table is behind row-level security.
+
+---
+
+## Data and privacy
+
+- Camera frames are never written to disk. The diagnostics screen keeps one small bitmap in memory while it is open, and the diagnostic log is only shared when the user taps "send log".
+- The local database (Room) stores the text of requests and the phrase list.
+- Preferences store settings, the calibration model, the last accuracy result and the patient code.
+- `allowBackup="false"` in the manifest.
+
+---
+
 ## Repository layout
 
 ```
@@ -158,18 +170,6 @@ docs/                                 open-source licence review, build notes
 - **Offline first.** The core loop — camera, model, mapping, selection, speech — has no network dependency at all. The cloud is used only for caregiver alerts, and its failure never blocks a request.
 - **Support an external USB camera.** The target use is a fixed rig (camera and screen on a stand) rather than a phone held in front of the face, so the app can switch its input to a UVC webcam. Visible light only: the app never turns on any infrared emitter.
 - **One engine.** `GazeEngine` is the only place that maps features to a screen point. An earlier version had two filters and a manual offset on top, which made calibration errors impossible to reason about.
-
----
-
-## Honest limitations
-
-- **No patient has ever used this.** No clinical validation, no user study, no safety review. It is not a medical device and must not be relied on for emergencies.
-- **Accuracy numbers come from the developer alone.** On his phone, the app's own accuracy check reported about 9–11% of screen width (roughly 0.7 cm) in the 0.2.x builds. The 0.3.0 centre anchoring has not been measured yet.
-- Right-edge accuracy when looking down is still unsolved.
-- 32-bit tablet builds may drop to about 8–10 fps.
-- Caregiver alerts need internet and are best effort; there is no acknowledgement flow yet.
-- Arabic speech depends on a voice being installed on the phone.
-- Only visible light is supported; the planned infrared rig (NoIR camera plus IR lamps) is not built or validated, and IR safety has to be measured before anyone puts emitters near a person's eyes.
 
 ---
 
