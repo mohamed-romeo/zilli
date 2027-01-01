@@ -93,6 +93,31 @@ gradle :app:testDebugUnitTest      # unit tests
 
 Signing is read from `~/keys/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). **No signing key and no keystore password is in this repository** — without that file the release build comes out unsigned.
 
+### Signing, in full
+
+The release build reads `~/keys/keystore.properties` with four keys: `storeFile`,
+`storePassword`, `keyAlias`, `keyPassword`. If the file is absent the release variant is
+simply left unsigned — nothing in the repository depends on it. The signing key is not in
+this repository and never was: it lives in a private folder on the owner's Drive, and
+losing it would block updates to the installed app, because Android refuses an APK signed
+by a different key.
+
+### What the tests actually check
+
+`app/src/test/java/app/zilli/CoreTest.kt` (14 tests) covers the maths and the selection
+logic with no Android dependency: the regression recovers a known mapping and round-trips
+through serialisation, a centre look lands on the centre after anchoring, held-out error
+stays small, the vertical iris measure is invariant to head roll, a fit with too few
+samples is refused, the smoother reduces noise, the dwell selector respects time, grace,
+reliability and cooldown, the eye-aspect ratio separates open from closed eyes, hit-testing
+picks the tile under the gaze and is not mirrored, and every calibration point falls inside
+the screen. `BenchTest.kt` (5 tests) runs a synthetic head and phone against the model:
+head tilt, phone movement detected from the motion sensor, model error with and without the
+quick fix, and hysteresis across a tile border.
+
+They are JVM tests, not instrumented tests: they run on a laptop with
+`gradle :app:testDebugUnitTest` and never touch a camera.
+
 ### Tests
 
 19 JVM unit tests, no device needed: the regression fit recovers a known mapping and serialises/parses, the centre look lands on the centre after anchoring, held-out error stays small, the vertical iris measure is roll-invariant, the fit refuses too few samples, the smoother reduces noise, dwell timing/grace/reliability/cooldown, eye-aspect-ratio open vs closed, hit-testing picks the tile under the gaze (and is not mirrored), every calibration point lands inside the screen; plus a synthetic benchmark for head tilt, phone movement detected from the motion sensor, model error with and without quick fix, and hysteresis across a tile border.
@@ -151,5 +176,11 @@ docs/                                 open-source licence review, build notes
 ## Third-party components
 
 MediaPipe Tasks Vision 0.10.14 and the `face_landmarker.task` model (Apache-2.0), AndroidX CameraX, Compose, Room, Kotlin coroutines (Apache-2.0). The USB camera support vendors the Java sources and prebuilt native libraries of `com.github.jiangdongguo.AndroidUSBCamera` (libuvc, libusb, libjpeg-turbo, UAC) — check that project's licence and the native libraries' licences before redistributing this repository. There is no licence file in this repository; it is published as a portfolio record of the work.
+
+### Project links
+
+- Explainer film and the project page: https://zilli-video.pages.dev
+- Source of this repository: 0.3.0 (`Zilli-source-0.3.0-v2.zip`, 9 December 2026)
+- The signed build it matches: `Zilli-0.3.0-build2.apk`, same day
 
 Version 0.3.0 (versionCode 30), December 2026.
